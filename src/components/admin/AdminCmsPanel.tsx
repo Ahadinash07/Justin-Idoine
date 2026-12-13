@@ -487,6 +487,16 @@ export function AdminCmsPanel({
               />
             </div>
             <div>
+              <Label>Sell Section Content</Label>
+              <Textarea
+                rows={2}
+                value={h.sellContent}
+                onChange={(e) =>
+                  setDraft({ ...draft, homeContent: { ...h, sellContent: e.target.value } })
+                }
+              />
+            </div>
+            <div>
               <Label>About Justin Heading</Label>
               <Input
                 value={h.aboutHeading}
@@ -502,6 +512,24 @@ export function AdminCmsPanel({
                 value={h.aboutContent}
                 onChange={(e) =>
                   setDraft({ ...draft, homeContent: { ...h, aboutContent: e.target.value } })
+                }
+              />
+            </div>
+            <div>
+              <Label>Why Real Brokerage Heading</Label>
+              <Input
+                value={h.whyRealHeading}
+                onChange={(e) =>
+                  setDraft({ ...draft, homeContent: { ...h, whyRealHeading: e.target.value } })
+                }
+              />
+            </div>
+            <div>
+              <Label>Join Real Headline</Label>
+              <Input
+                value={h.joinRealHeadline}
+                onChange={(e) =>
+                  setDraft({ ...draft, homeContent: { ...h, joinRealHeadline: e.target.value } })
                 }
               />
             </div>

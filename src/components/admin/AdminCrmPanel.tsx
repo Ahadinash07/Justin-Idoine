@@ -9,6 +9,7 @@ import {
   X,
   MessageSquarePlus,
   MousePointerClick,
+  Plus,
 } from "lucide-react";
 import { LeadRecord, LeadStatus } from "@/lib/types/crm";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,16 @@ export function AdminCrmPanel({ leads, onLeadsChange }: AdminCrmPanelProps) {
   const [selectedLead, setSelectedLead] = useState<LeadRecord | null>(null);
   const [noteInput, setNoteInput] = useState("");
   const [saving, setSaving] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newLead, setNewLead] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    category: "buyer",
+    preferredLocation: "",
+    budgetOrValue: "",
+    message: "",
+  });
 
   const filteredLeads = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -124,6 +135,37 @@ export function AdminCrmPanel({ leads, onLeadsChange }: AdminCrmPanelProps) {
     }
   };
 
+  const handleCreateLead = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...newLead,
+          intentLabel: `CRM Entry (${newLead.category})`,
+        }),
+      });
+      const json = (await res.json()) as { lead?: LeadRecord };
+      if (res.ok && json.lead) {
+        onLeadsChange([json.lead, ...leads]);
+        setShowCreateModal(false);
+        setNewLead({
+          fullName: "",
+          email: "",
+          phone: "",
+          category: "buyer",
+          preferredLocation: "",
+          budgetOrValue: "",
+          message: "",
+        });
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Strapi-style Header Bar */}
@@ -135,25 +177,36 @@ export function AdminCrmPanel({ leads, onLeadsChange }: AdminCrmPanelProps) {
           </p>
         </div>
 
-        <Button
-          type="button"
-          variant="default"
-          size="sm"
-          onClick={async () => {
-            const res = await fetch("/api/admin/leads?format=csv");
-            if (!res.ok) return;
-            const blob = await res.blob();
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `justin-idoine-leads-${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-          }}
-        >
-          <Download className="h-3.5 w-3.5 text-[#D6B77A]" />
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="gold"
+            size="sm"
+            onClick={() => setShowCreateModal(true)}
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add Lead
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            size="sm"
+            onClick={async () => {
+              const res = await fetch("/api/admin/leads?format=csv");
+              if (!res.ok) return;
+              const blob = await res.blob();
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `justin-idoine-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            <Download className="h-3.5 w-3.5 text-[#D6B77A]" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -446,6 +499,80 @@ export function AdminCrmPanel({ leads, onLeadsChange }: AdminCrmPanelProps) {
               </div>
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {/* Create Lead Modal */}
+      {showCreateModal ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/50 p-4 backdrop-blur-xs">
+          <form
+            onSubmit={handleCreateLead}
+            className="w-full max-w-md rounded-sm border border-[#111827]/15 bg-white p-6 shadow-2xl space-y-3"
+          >
+            <div className="flex items-center justify-between border-b border-[#111827]/10 pb-3">
+              <h3 className="font-editorial text-2xl font-semibold text-[#111827]">
+                Add CRM Lead
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(false)}
+                className="p-1 text-[#242424]/60 hover:text-[#111827] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <Input
+              required
+              placeholder="Full Name"
+              value={newLead.fullName}
+              onChange={(e) => setNewLead({ ...newLead, fullName: e.target.value })}
+            />
+            <Input
+              required
+              type="email"
+              placeholder="Email Address"
+              value={newLead.email}
+              onChange={(e) => setNewLead({ ...newLead, email: e.target.value })}
+            />
+            <Input
+              required
+              placeholder="Phone Number"
+              value={newLead.phone}
+              onChange={(e) => setNewLead({ ...newLead, phone: e.target.value })}
+            />
+            <select
+              value={newLead.category}
+              onChange={(e) => setNewLead({ ...newLead, category: e.target.value })}
+              className="h-11 w-full rounded-sm border border-[#111827]/15 px-3 text-sm"
+            >
+              <option value="buyer">Buyer</option>
+              <option value="seller">Seller</option>
+              <option value="investor">Investor</option>
+              <option value="valuation">Valuation</option>
+              <option value="consultation">Consultation</option>
+            </select>
+            <Input
+              placeholder="Preferred Area / City"
+              value={newLead.preferredLocation}
+              onChange={(e) =>
+                setNewLead({ ...newLead, preferredLocation: e.target.value })
+              }
+            />
+            <Input
+              placeholder="Budget / Estimated Value"
+              value={newLead.budgetOrValue}
+              onChange={(e) => setNewLead({ ...newLead, budgetOrValue: e.target.value })}
+            />
+            <Textarea
+              rows={2}
+              placeholder="Notes..."
+              value={newLead.message}
+              onChange={(e) => setNewLead({ ...newLead, message: e.target.value })}
+            />
+            <Button type="submit" variant="gold" className="w-full" disabled={saving}>
+              {saving ? "Saving..." : "Create Lead"}
+            </Button>
+          </form>
         </div>
       ) : null}
     </div>

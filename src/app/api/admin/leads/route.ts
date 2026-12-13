@@ -1,7 +1,10 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/security/auth";
+import { verifySameOrigin } from "@/lib/security/csrf";
 import { storageRepo } from "@/lib/storage/repository";
-import { escapeCsvCell } from "@/lib/security/sanitize";
+import { escapeCsvCell, sanitizeOptionalText, sanitizeText } from "@/lib/security/sanitize";
+import { leadCategorySchema } from "@/lib/validation/schemas";
 
 export async function GET(request: NextRequest) {
   const session = await getAdminSession();
@@ -79,4 +82,58 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.json({ leads }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function POST(request: NextRequest) {
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!verifySameOrigin(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const catParsed = leadCategorySchema.safeParse(body.category || "consultation");
+  const category = catParsed.success ? catParsed.data : "consultation";
+  const fullName = sanitizeText(body.fullName, 120);
+  const email = sanitizeText(body.email, 180).toLowerCase();
+  const phone = sanitizeText(body.phone, 30);
+
+  if (!fullName || !email || !phone) {
+    return NextResponse.json(
+      { error: "Full name, email, and phone are required." },
+      { status: 400 }
+    );
+  }
+
+  const now = new Date().toISOString();
+  const lead = await storageRepo.createLead({
+    id: `LD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
+    createdAt: now,
+    updatedAt: now,
+    category,
+    status: "new",
+    intentLabel: sanitizeText(body.intentLabel || "Manual CRM Entry", 120),
+    fullName,
+    email,
+    phone,
+    preferredLocation: sanitizeOptionalText(body.preferredLocation, 180),
+    budgetOrValue: sanitizeOptionalText(body.budgetOrValue, 120),
+    message: sanitizeOptionalText(body.message, 1500),
+    consentAccepted: true,
+    consentTimestamp: now,
+    attribution: {
+      utm_source: sanitizeOptionalText(body.utm_source, 100) || "admin_manual",
+    },
+    conversionEvent: "buyer_form_submit",
+    conversionTracked: false,
+    ipHash: "admin",
+    userAgentSummary: `Created by ${session.email}`,
+    notes: [],
+  });
+
+  return NextResponse.json({ lead }, { status: 201 });
 }

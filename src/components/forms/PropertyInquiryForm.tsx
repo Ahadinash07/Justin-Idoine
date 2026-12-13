@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Calendar, ArrowRight } from "lucide-react";
+import { Calendar, MessageSquare, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,6 +30,9 @@ export function PropertyInquiryForm({
 }: PropertyInquiryFormProps) {
   const router = useRouter();
   const [formStartedAt] = useState(() => Date.now());
+  const [inquiryType, setInquiryType] = useState<"showing_request" | "property_inquiry">(
+    "showing_request"
+  );
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -50,17 +53,23 @@ export function PropertyInquiryForm({
     const listingUrl =
       typeof window !== "undefined" ? window.location.href : `/properties/${listingId}`;
 
+    const intentLabel =
+      inquiryType === "showing_request"
+        ? `Showing Request — ${listingId}`
+        : `Property Inquiry — ${listingId}`;
+
     try {
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          category: "showing_request",
-          intentLabel: `Showing Request — ${listingId}`,
+          category: inquiryType,
+          intentLabel,
           fullName,
           email,
           phone,
-          preferredShowingDate,
+          preferredShowingDate:
+            inquiryType === "showing_request" ? preferredShowingDate : undefined,
           message,
           listingId,
           listingAddress,
@@ -73,7 +82,12 @@ export function PropertyInquiryForm({
         }),
       });
 
-      const json = (await res.json()) as { ok?: boolean; leadId?: string; error?: string };
+      const json = (await res.json()) as {
+        ok?: boolean;
+        leadId?: string;
+        conversionEvent?: "showing_request_submit" | "property_inquiry_submit";
+        error?: string;
+      };
       if (!res.ok) {
         setError(json.error || "Please verify your details and try again.");
         setSubmitting(false);
@@ -81,9 +95,13 @@ export function PropertyInquiryForm({
       }
 
       await trackConfirmedConversion({
-        eventName: "showing_request_submit",
+        eventName:
+          json.conversionEvent ||
+          (inquiryType === "showing_request"
+            ? "showing_request_submit"
+            : "property_inquiry_submit"),
         leadId: json.leadId,
-        category: "showing_request",
+        category: inquiryType,
         listingId,
         email,
         phone,
@@ -93,7 +111,9 @@ export function PropertyInquiryForm({
       });
 
       router.push(
-        `/thank-you?category=showing_request&ref=${encodeURIComponent(json.leadId || "")}`
+        `/thank-you?category=${encodeURIComponent(inquiryType)}&ref=${encodeURIComponent(
+          json.leadId || ""
+        )}`
       );
     } catch {
       setError("Network error while sending showing request.");
@@ -107,7 +127,11 @@ export function PropertyInquiryForm({
       className="rounded-sm border border-[#111827]/15 bg-white p-6 shadow-sm"
     >
       <div className="flex items-center gap-2">
-        <Calendar className="h-4 w-4 text-[#D6B77A]" />
+        {inquiryType === "showing_request" ? (
+          <Calendar className="h-4 w-4 text-[#D6B77A]" />
+        ) : (
+          <MessageSquare className="h-4 w-4 text-[#D6B77A]" />
+        )}
         <h3 className="font-editorial text-2xl font-semibold text-[#111827]">
           Interested in This Property?
         </h3>
@@ -115,6 +139,32 @@ export function PropertyInquiryForm({
       <p className="mt-1 text-xs text-[#242424]/70">
         Listing {listingId} · {listingPrice}
       </p>
+
+      {/* Inquiry Type Toggle */}
+      <div className="mt-4 grid grid-cols-2 gap-2 rounded-sm bg-[#F7F7F5] p-1">
+        <button
+          type="button"
+          onClick={() => setInquiryType("showing_request")}
+          className={`rounded-sm py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            inquiryType === "showing_request"
+              ? "bg-[#111827] text-white"
+              : "text-[#242424]/70 hover:text-[#111827]"
+          }`}
+        >
+          Request a Showing
+        </button>
+        <button
+          type="button"
+          onClick={() => setInquiryType("property_inquiry")}
+          className={`rounded-sm py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            inquiryType === "property_inquiry"
+              ? "bg-[#111827] text-white"
+              : "text-[#242424]/70 hover:text-[#111827]"
+          }`}
+        >
+          Ask a Question
+        </button>
+      </div>
 
       <input
         type="text"
@@ -160,15 +210,17 @@ export function PropertyInquiryForm({
             onChange={(e) => setPhone(e.target.value)}
           />
         </div>
-        <div>
-          <Label htmlFor="inq-date">Preferred Showing Date</Label>
-          <Input
-            id="inq-date"
-            type="date"
-            value={preferredShowingDate}
-            onChange={(e) => setPreferredShowingDate(e.target.value)}
-          />
-        </div>
+        {inquiryType === "showing_request" ? (
+          <div>
+            <Label htmlFor="inq-date">Preferred Showing Date</Label>
+            <Input
+              id="inq-date"
+              type="date"
+              value={preferredShowingDate}
+              onChange={(e) => setPreferredShowingDate(e.target.value)}
+            />
+          </div>
+        ) : null}
         <div>
           <Label htmlFor="inq-msg">Message</Label>
           <Textarea
@@ -199,7 +251,13 @@ export function PropertyInquiryForm({
         {error ? <p className="text-xs font-medium text-red-600">{error}</p> : null}
 
         <Button type="submit" variant="gold" className="w-full" disabled={submitting}>
-          <span>{submitting ? "Sending Request..." : "Request a Showing"}</span>
+          <span>
+            {submitting
+              ? "Sending Request..."
+              : inquiryType === "showing_request"
+              ? "Request a Showing"
+              : "Send Property Inquiry"}
+          </span>
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
