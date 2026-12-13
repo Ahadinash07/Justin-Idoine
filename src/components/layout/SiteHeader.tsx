@@ -50,7 +50,7 @@ export function SiteHeader({
           </span>
         </Link>
 
-        <nav aria-label="Main Navigation" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Main Navigation" className="hidden items-center gap-4 xl:gap-6 lg:flex">
           {NAV_ITEMS.map((item) => {
             const active =
               item.href === "/"
@@ -61,7 +61,7 @@ export function SiteHeader({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "text-sm font-medium transition-colors relative py-1",
+                  "whitespace-nowrap text-sm font-medium transition-colors relative py-1",
                   active
                     ? "text-[#111827] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#D6B77A]"
                     : "text-[#242424]/75 hover:text-[#111827]"

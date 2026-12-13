@@ -42,8 +42,8 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col">
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#111827] text-white">
-        <div className="absolute inset-0">
+      <section className="relative bg-[#111827] text-white">
+        <div className="absolute inset-0 overflow-hidden">
           <Image
             src="/images/hero-luxury-home.webp"
             alt="Luxury residential property architecture at twilight"
@@ -87,7 +87,7 @@ export default async function HomePage() {
           </div>
 
           {/* Embedded Hero IDX Search Bar */}
-          <div className="mt-12">
+          <div className="relative z-30 mt-12">
             <PropertySearch variant="hero" />
             <p className="mt-2.5 text-[11px] text-white/70">
               {featured.status.isLiveMlsConnected

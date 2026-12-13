@@ -165,15 +165,15 @@ export function PropertySearch({
   };
 
   const selectClass =
-    "h-11 w-full rounded-sm border border-[#111827]/15 bg-white px-3 text-sm text-[#242424] focus:border-[#111827] focus:outline-none focus:ring-1 focus:ring-[#D6B77A]";
+    "h-11 w-full rounded-sm border border-[#111827]/15 bg-white px-3 text-sm text-[#242424] outline-none focus:outline-none focus-visible:border-[#D6B77A] focus-visible:ring-2 focus-visible:ring-[#D6B77A]/35";
 
   return (
     <form
       onSubmit={handleSubmit}
       className={
         variant === "hero"
-          ? "rounded-sm border border-white/20 bg-white/95 p-4 sm:p-5 shadow-2xl backdrop-blur-md"
-          : "rounded-sm border border-[#111827]/10 bg-white p-5 sm:p-6 shadow-sm"
+          ? "relative z-30 rounded-sm border border-white/20 bg-white/95 p-4 sm:p-5 shadow-2xl"
+          : "relative z-20 rounded-sm border border-[#111827]/10 bg-white p-5 sm:p-6 shadow-sm"
       }
       aria-label="IDX Property Search"
     >
@@ -195,7 +195,11 @@ export function PropertySearch({
           />
 
           {showSuggestions && suggestions.length > 0 ? (
-            <div className="absolute left-0 right-0 top-12 z-40 max-h-72 overflow-y-auto rounded-sm border border-[#111827]/15 bg-white shadow-xl">
+            <div
+              role="listbox"
+              aria-label="Search suggestions"
+              className="absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-sm border border-[#111827]/15 bg-white shadow-2xl"
+            >
               {suggestions.map((s) => (
                 <button
                   key={`${s.type}:${s.value}`}
@@ -232,11 +236,13 @@ export function PropertySearch({
             className={selectClass}
           >
             <option value="">Min Price</option>
+            <option value="250000">$250,000+</option>
             <option value="500000">$500,000+</option>
             <option value="750000">$750,000+</option>
             <option value="1000000">$1,000,000+</option>
             <option value="1500000">$1,500,000+</option>
             <option value="2000000">$2,000,000+</option>
+            <option value="5000000">$5,000,000+</option>
           </select>
         </div>
 
@@ -254,11 +260,14 @@ export function PropertySearch({
             className={selectClass}
           >
             <option value="">Max Price</option>
+            <option value="500000">Up to $500,000</option>
             <option value="1000000">Up to $1,000,000</option>
             <option value="1500000">Up to $1,500,000</option>
             <option value="2000000">Up to $2,000,000</option>
             <option value="3000000">Up to $3,000,000</option>
             <option value="5000000">Up to $5,000,000</option>
+            <option value="10000000">Up to $10,000,000</option>
+            <option value="25000000">Up to $25,000,000</option>
           </select>
         </div>
 

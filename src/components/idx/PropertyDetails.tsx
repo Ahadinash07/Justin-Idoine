@@ -185,7 +185,7 @@ export function PropertyDetails({
               <div>
                 <p className="text-xs text-[#242424]/60">Living Area</p>
                 <p className="font-semibold text-[#111827]">
-                  {property.sqft.toLocaleString("en-US")} SqFt
+                  {property.sqft > 0 ? `${property.sqft.toLocaleString("en-US")} SqFt` : "—"}
                 </p>
               </div>
             </div>

@@ -36,7 +36,7 @@ export function IdxEmbedView({
   if (!safeSrc) {
     return (
       <div className="rounded-sm border border-amber-300 bg-amber-50 p-6 text-sm text-amber-950">
-        Configured IDX embed URL is invalid or not from an approved IDX domain (`idxbroker.com`, `showcaseidx.com`, `ihomefinder.com`, `idxhome.com`).
+        Configured IDX embed URL is invalid or not from an approved IDX domain (idxbroker.com, showcaseidx.com, ihomefinder.com, or idxhome.com).
       </div>
     );
   }

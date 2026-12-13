@@ -76,7 +76,7 @@ export function PropertyMap({
         </svg>
 
         {/* Map Toolbar */}
-        <div className="absolute left-3 top-3 z-10 flex items-center gap-2">
+        <div className="absolute left-3 top-3 z-10 flex max-w-[calc(100%-56px)] flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1.5 rounded-sm bg-[#111827] px-3 py-1.5 text-xs font-medium text-white shadow">
             <Compass className="h-3.5 w-3.5 text-[#D6B77A]" />
             <span>Interactive IDX Map View ({properties.length})</span>

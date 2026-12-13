@@ -99,7 +99,7 @@ export default async function JoinRealPage() {
               </Button>
             </div>
             <p className="mt-3 text-xs text-white/65">
-              Referral attribution preserved for sponsor: Justin Idoine (`justin-idoine`).
+              Referral attribution preserved for sponsor: Justin Idoine (<code className="font-mono text-[#D6B77A]">justin-idoine</code>).
             </p>
           </div>
         </div>

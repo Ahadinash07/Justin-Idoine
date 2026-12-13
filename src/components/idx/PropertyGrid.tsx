@@ -150,11 +150,11 @@ export function PropertyGrid({
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Maximize2 className="h-4 w-4 text-[#111827]/60" />
-                  <span>{property.sqft.toLocaleString("en-US")} SqFt</span>
+                  <span>{property.sqft > 0 ? `${property.sqft.toLocaleString("en-US")} SqFt` : "—"}</span>
                 </div>
               </div>
 
-              <div className="mt-4 pt-1 flex items-center justify-between gap-3">
+              <div className="mt-auto pt-4 flex items-center justify-between gap-3">
                 <Button asChild variant="outline" size="sm" className="w-full justify-between">
                   <Link href={`/properties/${encodeURIComponent(property.listingId)}`}>
                     <span>View Property</span>
