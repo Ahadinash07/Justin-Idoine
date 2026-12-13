@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --brand-navy: #111827;
+  --brand-gold: #D6B77A;
+  --brand-white: #FFFFFF;
+  --brand-bg: #F7F7F5;
+  --brand-text: #242424;
+}
+
+@theme inline {
+  --color-navy: var(--brand-navy);
+  --color-gold: var(--brand-gold);
+  --color-surface: var(--brand-bg);
+  --color-ink: var(--brand-text);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--brand-bg);
+  color: var(--brand-text);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .font-editorial {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+/* Subtle luxury transitions */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-editorial {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
