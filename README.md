@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Justin Idoine — Premium Real Estate Website with IDX, Strapi-Style CMS & Lead CRM
 
-## Getting Started
+Production-ready personal real estate web platform built for **Justin Idoine** (affiliated with **Real Brokerage**), engineered for Google Ads lead generation, technical SEO, Core Web Vitals, and extensible MLS/IDX integration.
 
-First, run the development server:
+## Core Architecture
+
+- **Framework**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui primitives, Lucide icons.
+- **IDX Property Engine (`src/lib/idx/`)**:
+  - Unified `IDXService` supporting `simplyrets_sandbox` (live default free RESO developer sandbox), `repliers`, `reso_web_api` (Bridge/Spark/Trestle/MLS Grid), `idx_broker`, `ihomefinder`, `showcase_idx`, and `demo` fallback—plus an approved hosted IDX widget mode configurable in `/admin`.
+  - Components: `PropertySearch` (with `/api/idx/suggest` autocomplete), `PropertyGrid`, `PropertyDetails`, `PropertyMap`, `SavedProperties`, `PropertyAlerts`.
+- **Strapi-Style CMS & CRM Portal (`/admin`)**:
+  - Protected via Next.js `src/proxy.ts` + HTTP-only HMAC-SHA256 session cookies (`src/lib/security/auth.ts`), rate limiting, and same-origin CSRF verification.
+  - **CRM**: Full Lead CRUD, status pipeline, internal follow-up notes, GCLID/GBRAID/WBRAID/UTM attribution inspection, and formula-injection-safe CSV export.
+  - **CMS**: Single Types (`Homepage & Sections`, `Settings & Ads IDs`), Collection Types (`Neighborhood Guides`, `Page FAQs`, `Testimonials`), and WebP Media Library (`<150KB` verified).
+- **Storage Layer (`src/lib/storage/`)**:
+  - Atomic JSON file CRUD initially (`data/*.json`) with seamless switch to PostgreSQL / Supabase (`supabase/schema.sql`) via `DATA_STORAGE_PROVIDER=supabase`.
+- **Google Ads & Analytics**:
+  - Google Tag Manager, GA4, Google Ads Enhanced Conversions (SHA-256 normalized email/phone), and server-confirmed conversion events (`buyer_form_submit`, `seller_form_submit`, `valuation_form_submit`, `property_inquiry_submit`, `showing_request_submit`, `phone_click`, `email_click`, `recruitment_click`).
+
+## Quick Start
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+For environment variables, MLS approval requirements, Supabase SQL setup, Google Ads/GTM configuration, and Vercel deployment steps, see [DEPLOYMENT_AND_SETUP.md](./DEPLOYMENT_AND_SETUP.md).

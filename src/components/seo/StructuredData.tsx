@@ -51,6 +51,12 @@ export function buildGlobalRealEstateSchema(params: {
     },
     {
       "@context": "https://schema.org",
+      "@type": "Organization",
+      name: params.brokerageName,
+      url: params.brokerageUrl,
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "Person",
       name: params.agentName,
       jobTitle: "Real Estate Agent",

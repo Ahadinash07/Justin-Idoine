@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,11 +16,18 @@ import { idxService } from "@/lib/idx/idx-service";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PropertySearch } from "@/components/idx/PropertySearch";
-import { PropertyGrid } from "@/components/idx/PropertyGrid";
+import { FeaturedPropertyGrid } from "@/components/idx/FeaturedPropertyGrid";
 import { SellerValuationForm } from "@/components/forms/SellerValuationForm";
 import { LeadGenerationForm } from "@/components/forms/LeadGenerationForm";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Justin Idoine | Personalized Real Estate Guidance & IDX Property Search",
+  description:
+    "Your next move in real estate starts here. Search properties, request a home valuation, or connect with Justin Idoine, Real Estate Agent affiliated with Real Brokerage.",
+  alternates: { canonical: "/" },
+};
 
 export default async function HomePage() {
   const [cms, featured] = await Promise.all([
@@ -124,7 +132,7 @@ export default async function HomePage() {
         ) : null}
 
         <div className="mt-10">
-          <PropertyGrid properties={featured.properties} columns={3} />
+          <FeaturedPropertyGrid properties={featured.properties} />
         </div>
       </section>
 

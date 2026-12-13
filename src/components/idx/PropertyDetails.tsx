@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,11 +10,13 @@ import {
   Building2,
   Calendar,
   Check,
+  Heart,
   MapPin,
   Maximize2,
   Phone,
 } from "lucide-react";
 import { IDXProperty } from "@/lib/idx/types";
+import { SavedPropertyRecord } from "@/lib/types/crm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PropertyInquiryForm } from "@/components/forms/PropertyInquiryForm";
@@ -38,7 +40,34 @@ export function PropertyDetails({
   enhancedConversionsEnabled,
 }: PropertyDetailsProps) {
   const [activeImage, setActiveImage] = useState(0);
+  const [isSaved, setIsSaved] = useState(false);
   const images = property.images.length ? property.images : ["/images/property-1.webp"];
+
+  useEffect(() => {
+    void fetch("/api/idx/saved")
+      .then((r) => r.json())
+      .then((json: { items?: SavedPropertyRecord[] }) => {
+        if (json.items) {
+          setIsSaved(json.items.some((i) => i.listingId === property.listingId));
+        }
+      })
+      .catch(() => undefined);
+  }, [property.listingId]);
+
+  const handleToggleSave = async () => {
+    const res = await fetch("/api/idx/saved", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        listingId: property.listingId,
+        address: `${property.address}, ${property.city}`,
+        priceFormatted: property.priceFormatted,
+        imageUrl: images[0],
+      }),
+    });
+    const json = (await res.json()) as { saved?: boolean };
+    if (typeof json.saved === "boolean") setIsSaved(json.saved);
+  };
 
   return (
     <div className="space-y-10">
@@ -75,13 +104,24 @@ export function PropertyDetails({
           </p>
         </div>
 
-        <div className="flex flex-col items-start lg:items-end">
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#242424]/60">
-            List Price
-          </span>
-          <p className="font-editorial text-4xl font-bold text-[#111827]">
-            {property.priceFormatted}
-          </p>
+        <div className="flex flex-col items-start lg:items-end gap-2">
+          <div className="lg:text-right">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#242424]/60">
+              List Price
+            </span>
+            <p className="font-editorial text-4xl font-bold text-[#111827]">
+              {property.priceFormatted}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant={isSaved ? "gold" : "outline"}
+            size="sm"
+            onClick={handleToggleSave}
+          >
+            <Heart className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
+            <span>{isSaved ? "Saved Property" : "Save Property"}</span>
+          </Button>
         </div>
       </div>
 
